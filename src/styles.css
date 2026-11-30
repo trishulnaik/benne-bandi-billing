@@ -251,3 +251,32 @@ dialog::backdrop { background: rgba(30,20,10,.45); }
   #printArea .receipt { border: 0; padding: 0 0 6mm; margin: 0; width: var(--pw); font-size: calc(var(--pw) / var(--cols) / 0.6); page-break-after: always; }
   #printArea .rc-cut { display: none; }
 }
+
+/* ---------- v2: login, sync, print station ---------- */
+.boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); padding: 24px; text-align: center; }
+.boot img { width: 72px; height: 72px; }
+.login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: linear-gradient(180deg, var(--brown) 0 34%, var(--bg) 34%); }
+.login-card { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 10px 40px rgba(60, 30, 10, .18); }
+.login-brand { display: flex; gap: 14px; align-items: center; margin-bottom: 18px; }
+.login-brand img { width: 56px; height: 56px; }
+.login-brand h1 { margin: 0; font-size: 22px; text-transform: uppercase; letter-spacing: .3px; }
+.login-brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; text-transform: uppercase; }
+.login-card h2 { font-size: 19px; margin: 0 0 14px; }
+.login-err { background: #fdecea; color: var(--bad); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
+.btn.block { width: 100%; height: 50px; font-size: 16px; }
+.link-btn { display: block; margin: 12px auto 0; border: 0; background: none; color: var(--brown); font-weight: 600; text-decoration: underline; }
+.center { text-align: center; }
+.sub { margin: -8px 0 10px; }
+.upper { text-transform: uppercase; }
+.hdr-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.chip.sync { background: rgba(255,255,255,.1); }
+.notice.ok { background: #e8f5e9; border-color: #b9e0bd; color: #1f5e24; }
+.print-st { font-size: 13px; margin-top: 4px; font-weight: 600; }
+.print-st.wait { color: var(--warn); }
+.print-st.err { color: var(--bad); }
+.print-st.ok { color: var(--ok); }
+.card h2 .muted { font-weight: 400; }
+@media (max-width: 600px) {
+  .hdr-right { flex-direction: column; align-items: flex-end; gap: 6px; }
+  .chip { padding: 7px 10px; font-size: 12px; }
+}

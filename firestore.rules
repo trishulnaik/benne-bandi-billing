@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each company account owns exactly one shop: shops/{its uid}/...
+    // Only that signed-in account can read or write it. Everything else is denied.
+    match /shops/{shopId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == shopId;
+    }
+  }
+}

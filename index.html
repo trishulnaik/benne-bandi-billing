@@ -9,18 +9,42 @@
 <title>Benne Bandi Billing</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
+<div id="bootScreen" class="boot"><img src="icon.svg" alt=""><p>Loading…</p></div>
+
+<div id="configScreen" class="boot" hidden><p>Cloud is not configured yet: <code>src/firebase-config.ts</code> needs the Firebase web config.</p></div>
+
+<!-- ================= LOGIN ================= -->
+<div id="loginScreen" class="login" hidden>
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="login-brand">
+      <img src="icon.svg" alt="">
+      <div><h1>Benne Bandi</h1><p>Billing &amp; Advance Tokens</p></div>
+    </div>
+    <h2 id="loginTitle">Sign in</h2>
+    <label class="field"><span>Company email</span><input id="loginEmail" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Password</span><input id="loginPass" type="password" autocomplete="current-password" required minlength="6"></label>
+    <label class="field" id="pass2Wrap" hidden><span>Confirm password</span><input id="loginPass2" type="password" autocomplete="new-password"></label>
+    <div id="loginErr" class="login-err" hidden></div>
+    <button class="btn primary block" id="loginBtn" type="submit">Sign in</button>
+    <button class="link-btn" id="forgotBtn" type="button">Forgot password?</button>
+    <p class="muted center" id="setupHint" hidden>This creates the shop's company account. Every tablet and phone signs in with this same email &amp; password and shares the menu, orders and reports.</p>
+  </form>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="appRoot" hidden>
 <header class="appbar">
   <div class="brand">
     <h1 id="hdrName">BENNE BANDI</h1>
     <p id="hdrTag">Mini Hotel · Billing &amp; Advance Tokens</p>
   </div>
-  <button id="printerChip" class="chip off" type="button" title="Connect printer">
-    <span class="dot"></span><span id="chipText">Printer</span>
-  </button>
+  <div class="hdr-right">
+    <button id="syncChip" class="chip sync on" type="button"><span class="dot"></span><span id="syncText">Synced</span></button>
+    <button id="printerChip" class="chip off" type="button" title="Printer"><span class="dot"></span><span id="chipText">Printer</span></button>
+  </div>
 </header>
 
 <nav class="tabs" role="tablist">
@@ -32,13 +56,13 @@
 </nav>
 
 <main>
-  <!-- ================= NEW ORDER ================= -->
+  <!-- NEW ORDER -->
   <section id="tab-order" class="view">
     <div class="order-layout">
       <div class="card">
         <div class="card-head">
           <h2>Tap items to add</h2>
-          <span class="token-next" id="nextToken">Next token: 1</span>
+          <span class="token-next" id="nextToken">Next token: …</span>
         </div>
         <div id="itemGrid" class="item-grid"></div>
       </div>
@@ -46,16 +70,11 @@
       <div class="card cart" id="cartCard">
         <h2>Current order</h2>
         <div id="cartList" class="cart-list"></div>
-
         <div class="grid2">
-          <label class="field"><span>Customer (optional)</span>
-            <input id="custName" type="text" autocomplete="off" maxlength="40"></label>
-          <label class="field"><span>Discount (₹)</span>
-            <input id="discount" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+          <label class="field"><span>Customer (optional)</span><input id="custName" type="text" autocomplete="off" maxlength="40"></label>
+          <label class="field"><span>Discount (₹)</span><input id="discount" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
         </div>
-        <label class="field"><span>Note (optional)</span>
-          <input id="orderNote" type="text" autocomplete="off" maxlength="80" placeholder="e.g. less spicy, parcel"></label>
-
+        <label class="field"><span>Note (optional)</span><input id="orderNote" type="text" autocomplete="off" maxlength="80" placeholder="e.g. less spicy, parcel"></label>
         <div class="field"><span>Payment</span>
           <div class="seg" id="paySeg">
             <button type="button" data-pay="Cash" class="active">Cash</button>
@@ -63,12 +82,10 @@
             <button type="button" data-pay="Card">Card</button>
           </div>
         </div>
-
         <div class="totals">
           <div class="trow" id="subRow"><span>Subtotal</span><span id="subTotal">₹0</span></div>
           <div class="trow grand"><span>Total</span><span id="grandTotal">₹0</span></div>
         </div>
-
         <div class="actions">
           <button id="btnClear" class="btn soft" type="button">Clear</button>
           <button id="btnSave" class="btn soft" type="button" disabled>Save only</button>
@@ -76,17 +93,17 @@
         </div>
       </div>
     </div>
-
     <div class="mbar" id="mbar">
       <button type="button" class="mbar-info" id="mbarInfo">Cart empty</button>
       <button id="mbarPrint" class="btn primary" type="button" disabled>Save &amp; Print</button>
     </div>
   </section>
 
-  <!-- ================= MENU ================= -->
+  <!-- MENU -->
   <section id="tab-menu" class="view" hidden>
     <div class="card">
       <h2>Menu &amp; editable rates</h2>
+      <p class="muted sub">Changes apply instantly on every device.</p>
       <div id="menuList"></div>
     </div>
     <form class="card" id="addItemForm" autocomplete="off">
@@ -99,11 +116,11 @@
     </form>
   </section>
 
-  <!-- ================= ORDERS ================= -->
+  <!-- ORDERS -->
   <section id="tab-orders" class="view" hidden>
     <div class="card">
       <div class="card-head wrap">
-        <h2>Orders</h2>
+        <h2>Orders <span class="muted">(all devices)</span></h2>
         <input id="ordersDate" type="date" class="date-input">
       </div>
       <div class="seg filter" id="ordersFilter">
@@ -116,11 +133,11 @@
     </div>
   </section>
 
-  <!-- ================= REPORT ================= -->
+  <!-- REPORT -->
   <section id="tab-report" class="view" hidden>
     <div class="card">
       <div class="card-head wrap">
-        <h2>Daily report</h2>
+        <h2>Daily report <span class="muted">(all devices)</span></h2>
         <input id="reportDate" type="date" class="date-input">
       </div>
       <div id="reportBody"></div>
@@ -131,33 +148,47 @@
     </div>
   </section>
 
-  <!-- ================= SETTINGS ================= -->
+  <!-- SETTINGS -->
   <section id="tab-settings" class="view" hidden>
     <div class="card">
-      <h2>Printer</h2>
+      <h2>This device</h2>
+      <div class="grid2">
+        <label class="field"><span>Device name (shown on orders)</span><input data-dev="deviceName" maxlength="24" placeholder="e.g. Counter tablet"></label>
+        <label class="field"><span>Offline token letter</span><input data-dev="deviceCode" maxlength="2" class="upper"></label>
+      </div>
+      <p class="muted sub">Without internet, this device issues its own tokens (e.g. K1, K2…) so two devices can never print the same token number. Give each device a different letter.</p>
+    </div>
+
+    <div class="card">
+      <h2>Printing on this device</h2>
+      <label class="field"><span>When I tap "Save &amp; Print"</span>
+        <select data-dev="printOn">
+          <option value="local">Print on this device's printer</option>
+          <option value="station">Send to the print station</option>
+        </select></label>
+      <label class="check"><input type="checkbox" data-dev="isStation"> <b>This device is the print station</b>: automatically print orders sent from other devices</label>
+      <div id="stationNote" class="notice ok" hidden>Print station is ON. Keep this app open on screen (the screen stays awake) and the printer connected. Orders sent from other phones/tablets print here automatically.</div>
+
       <div id="btWarn" class="notice" hidden></div>
       <div class="grid2">
         <label class="field"><span>Print method</span>
-          <select data-set="method">
+          <select data-dev="method">
             <option value="bluetooth">Bluetooth (direct from browser)</option>
             <option value="rawbt">RawBT app (Android, any Bluetooth printer)</option>
             <option value="system">System print dialog</option>
           </select></label>
         <label class="field"><span>Paper width</span>
-          <select data-set="paperWidth">
-            <option value="58">58 mm (2 inch)</option>
-            <option value="80">80 mm (3 inch)</option>
-          </select></label>
+          <select data-dev="paperWidth"><option value="58">58 mm (2 inch)</option><option value="80">80 mm (3 inch)</option></select></label>
         <label class="field"><span>Print style</span>
-          <select data-set="renderMode">
+          <select data-dev="renderMode">
             <option value="text">Text (fastest, English only)</option>
             <option value="image">Image (prints ₹ &amp; Kannada, slower)</option>
           </select></label>
         <label class="field"><span>Customer copies</span>
-          <select data-set="copies"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
+          <select data-dev="copies"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       </div>
-      <label class="check"><input type="checkbox" data-set="kitchenCopy"> Also print a kitchen token slip (no prices)</label>
-      <label class="check"><input type="checkbox" data-set="autoCut"> Auto-cut paper (if printer has a cutter)</label>
+      <label class="check"><input type="checkbox" data-dev="kitchenCopy"> Also print a kitchen token slip (no prices)</label>
+      <label class="check"><input type="checkbox" data-dev="autoCut"> Auto-cut paper (if printer has a cutter)</label>
 
       <div id="btControls">
         <div class="printer-box">
@@ -172,9 +203,9 @@
           <p class="muted">If bills print garbled or cut off, lower the chunk size or raise the delay.</p>
           <div class="grid2">
             <label class="field"><span>Chunk size (bytes)</span>
-              <select data-set="chunkSize"><option>20</option><option>50</option><option>100</option><option>180</option><option>240</option><option>500</option></select></label>
+              <select data-dev="chunkSize"><option>20</option><option>50</option><option>100</option><option>180</option><option>240</option><option>500</option></select></label>
             <label class="field"><span>Delay between chunks (ms)</span>
-              <select data-set="chunkDelay"><option>0</option><option>5</option><option>15</option><option>30</option><option>60</option></select></label>
+              <select data-dev="chunkDelay"><option>0</option><option>5</option><option>15</option><option>30</option><option>60</option></select></label>
           </div>
         </details>
       </div>
@@ -185,53 +216,58 @@
     </div>
 
     <div class="card">
-      <h2>Shop details (printed on bill)</h2>
+      <h2>Shop details <span class="muted">(shared by all devices)</span></h2>
       <div class="grid2">
-        <label class="field"><span>Shop name</span><input data-set="shopName" maxlength="32"></label>
-        <label class="field"><span>Tagline</span><input data-set="tagline" maxlength="40"></label>
-        <label class="field"><span>Address</span><input data-set="address" maxlength="80"></label>
-        <label class="field"><span>Phone</span><input data-set="phone" inputmode="tel" maxlength="20"></label>
-        <label class="field"><span>GSTIN (optional)</span><input data-set="gstin" maxlength="20"></label>
-        <label class="field"><span>Bill footer</span><input data-set="footer" maxlength="64"></label>
+        <label class="field"><span>Shop name</span><input data-shop="shopName" maxlength="32"></label>
+        <label class="field"><span>Tagline</span><input data-shop="tagline" maxlength="40"></label>
+        <label class="field"><span>Address</span><input data-shop="address" maxlength="80"></label>
+        <label class="field"><span>Phone</span><input data-shop="phone" inputmode="tel" maxlength="20"></label>
+        <label class="field"><span>GSTIN (optional)</span><input data-shop="gstin" maxlength="20"></label>
+        <label class="field"><span>Bill footer</span><input data-shop="footer" maxlength="64"></label>
       </div>
       <label class="field"><span>Token numbers</span>
-        <select data-set="tokenReset">
+        <select data-shop="tokenReset">
           <option value="daily">Restart from 1 every day</option>
           <option value="never">Keep counting (never reset)</option>
         </select></label>
     </div>
 
     <div class="card">
-      <h2>Data</h2>
-      <p class="muted">All data is saved on this device only. Take a backup regularly.</p>
+      <h2>Account &amp; data</h2>
+      <p>Signed in as <b id="acctEmail"></b>. Everything is saved in the cloud and shared by every device signed in to this account.</p>
+      <div id="legacyBox" class="notice" hidden>
+        This device still has data from the old offline-only version.
+        <div class="actions"><button id="btnLegacy" class="btn primary sm" type="button">Upload it to the company account</button></div>
+      </div>
       <div class="actions">
-        <button id="btnBackup" class="btn soft" type="button">Download backup</button>
-        <label class="btn soft file-btn">Restore backup<input id="restoreFile" type="file" accept="application/json,.json" hidden></label>
-        <button id="btnPrune" class="btn soft" type="button">Delete orders older than 90 days</button>
-        <button id="btnReset" class="btn danger" type="button">Reset everything</button>
+        <button id="btnBackup" class="btn soft" type="button">Download full backup</button>
+        <button id="btnPrune" class="btn soft" type="button">Delete orders older than 180 days</button>
+        <button id="btnSignOut" class="btn danger" type="button">Sign out</button>
       </div>
     </div>
 
     <div class="card help">
-      <h2>Printer help</h2>
+      <h2>Help</h2>
       <ul>
-        <li><b>Android tablet / phone:</b> open this link in <b>Google Chrome</b>, switch the printer on, tap <b>Connect printer</b> and pick it from the list. Location &amp; Bluetooth must be on.</li>
-        <li><b>Printer not in the list?</b> Many cheap printers only support "Bluetooth Classic". Install the free <b>RawBT</b> app, pair the printer in it, then choose <b>RawBT app</b> as print method above.</li>
-        <li><b>iPhone / iPad:</b> Safari and Chrome on iOS cannot use Bluetooth. Install the free <b>Bluefy</b> browser and open this link in it.</li>
-        <li><b>Install as an app:</b> Chrome menu ⋮ → <b>Add to Home screen</b>. Works offline afterwards.</li>
+        <li><b>New tablet/phone:</b> open the link, sign in with the company email &amp; password. The menu, orders and reports appear automatically.</li>
+        <li><b>No internet?</b> Keep billing. Orders save on the device and sync when the internet comes back (see the Synced / Offline chip at the top).</li>
+        <li><b>Android:</b> use <b>Google Chrome</b>, switch the printer on, tap <b>Connect printer</b>. Bluetooth &amp; Location must be on.</li>
+        <li><b>Printer not in the list?</b> It may be "Bluetooth Classic" only. Install the free <b>RawBT</b> app and choose <b>RawBT app</b> as print method.</li>
+        <li><b>iPhone / iPad:</b> can't use Bluetooth in the browser. Either use the <b>Bluefy</b> browser, or set "Send to the print station" so an Android tablet prints for it.</li>
+        <li><b>Install as an app:</b> Chrome menu ⋮ → <b>Add to Home screen</b>.</li>
       </ul>
     </div>
   </section>
 </main>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
-
 <dialog id="dlg">
   <div class="dlg-body" id="dlgBody"></div>
   <div class="actions end" id="dlgActions"></div>
 </dialog>
 
-<script src="app.js"></script>
+<script type="module" src="/src/main.ts"></script>
 </body>
 </html>
