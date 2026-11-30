@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#743f22"/>
+  <ellipse cx="256" cy="300" rx="190" ry="70" fill="#e9b872"/>
+  <path d="M86 290 Q256 150 426 290" fill="#d9963f"/>
+  <circle cx="256" cy="230" r="34" fill="#fff6dc"/>
+  <text x="256" y="455" font-family="Arial, sans-serif" font-size="74" font-weight="700" fill="#fff" text-anchor="middle">BILL</text>
+</svg>

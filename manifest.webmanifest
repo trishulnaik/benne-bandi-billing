@@ -1,0 +1,14 @@
+{
+  "name": "Benne Bandi Billing",
+  "short_name": "Benne Bandi",
+  "description": "Billing and token printing for Benne Bandi mini hotel",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f1ea",
+  "theme_color": "#743f22",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
