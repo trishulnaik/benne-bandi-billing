@@ -148,8 +148,10 @@ export function deleteMenuItem(id: string) { deleteDoc(ref('menu', id)).catch(wr
 export function saveShop(patch: Partial<ShopSettings>) { setDoc(ref('settings', 'shop'), patch, { merge: true }).catch(writeErr); }
 
 export async function seedDefaultMenu() {
+  // Fixed IDs make seeding idempotent: if two devices open a brand-new account at once,
+  // they write the same 8 documents instead of creating duplicates.
   const b = writeBatch(db);
-  DEFAULT_MENU.forEach(([name, rate], i) => b.set(ref('menu', uid() + i), { name, rate, active: true, sort: i + 1 }));
+  DEFAULT_MENU.forEach(([name, rate], i) => b.set(ref('menu', `default-${i + 1}`), { name, rate, active: true, sort: i + 1 }));
   await b.commit();
 }
 

@@ -1,10 +1,9 @@
 // Public Firebase web config (safe to commit: access is enforced by firestore.rules + Auth).
-// Filled in by `scripts/provision` / Firebase console → Project settings → Your apps → Web app.
 export const firebaseConfig = {
-  apiKey: 'REPLACE_ME',
-  authDomain: 'REPLACE_ME.firebaseapp.com',
-  projectId: 'REPLACE_ME',
-  storageBucket: 'REPLACE_ME.firebasestorage.app',
-  messagingSenderId: 'REPLACE_ME',
-  appId: 'REPLACE_ME',
+  apiKey: 'AIzaSyCdZlkBcmtChHydoF5ay6M8INOUcBL6qEk',
+  authDomain: 'benne-bandi-billing.firebaseapp.com',
+  projectId: 'benne-bandi-billing',
+  storageBucket: 'benne-bandi-billing.firebasestorage.app',
+  messagingSenderId: '2880958770',
+  appId: '1:2880958770:web:bb3d084f218fb8ccd9672b',
 };
