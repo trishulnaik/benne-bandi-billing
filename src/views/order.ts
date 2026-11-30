@@ -11,7 +11,7 @@ let busy = false;
 
 export function nextTokenLabel(): string {
   if (!navigator.onLine) {
-    const n = (Number(lsGet(`bb.offseq.${app.shop.tokenReset === 'never' ? 'all' : dayKey()}`)) || 0) + 1;
+    const n = (Number(lsGet(`bb.offseq.${app.uid}.${app.shop.tokenReset === 'never' ? 'all' : dayKey()}`)) || 0) + 1;
     return `Offline · next ${(device.deviceCode || 'X').toUpperCase()}${n}`;
   }
   return app.counter == null ? 'Next token: …' : `Next token: ${app.counter + 1}`;

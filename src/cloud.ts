@@ -127,7 +127,7 @@ export async function allocateNumbers(): Promise<{ token: number | string; bill:
       }), 5000, 'counter timeout');
     } catch (e) { console.warn('Online token failed, using offline series', e); }
   }
-  const lsKey = `bb.offseq.${key}`;
+  const lsKey = `bb.offseq.${app.uid}.${key}`;
   const n = (Number(lsGet(lsKey)) || 0) + 1; lsSet(lsKey, String(n));
   const code = (device.deviceCode || 'X').toUpperCase();
   return { token: `${code}${n}`, bill: `${code}${n}`, offline: true };
