@@ -117,6 +117,14 @@ class Printer {
     if (d) { try { await this.attach(d); return; } catch { /* fall back to chooser */ } }
     await this.choose();
   }
+  /** Reconnect to the already-paired printer without opening the chooser (works without a tap). */
+  async reconnectSilently() {
+    if (this.connected) return;
+    if (this.device) { await this.connect(); return; }
+    const d = await this.remembered();
+    if (!d) throw new Error('No paired printer on this device. Tap "Connect printer".');
+    await this.attach(d);
+  }
   async write(bytes: Uint8Array) {
     await this.ensure();
     const c = this.char!; const noResp = c.properties.writeWithoutResponse;
@@ -125,7 +133,8 @@ class Printer {
       : c.writeValueWithResponse ? c.writeValueWithResponse(chunk) : c.writeValue(chunk);
     for (let i = 0; i < bytes.length;) {
       const chunk = new Uint8Array(bytes.subarray(i, i + size));
-      try { await send(chunk); } catch (e) {
+      // a write that never settles would block every later print, so cap it
+      try { await withTimeout(send(chunk), 8000, 'Printer stopped responding. Is it on and close by?'); } catch (e) {
         // packet too big for this printer's BLE MTU → fall back to the universally safe 20 bytes
         if (size > 20 && this.connected) { size = 20; device.chunkSize = 20; saveDevice(); continue; }
         throw e;

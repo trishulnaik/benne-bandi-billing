@@ -121,7 +121,10 @@
     <div class="card">
       <div class="card-head wrap">
         <h2>Orders <span class="muted">(all devices)</span></h2>
-        <input id="ordersDate" type="date" class="date-input">
+        <div class="head-actions">
+          <button id="btnSelect" type="button" class="btn soft sm">Select</button>
+          <input id="ordersDate" type="date" class="date-input">
+        </div>
       </div>
       <div class="seg filter" id="ordersFilter">
         <button type="button" data-f="all" class="active">All</button>
@@ -130,6 +133,15 @@
         <button type="button" data-f="cancelled">Cancelled</button>
       </div>
       <div id="ordersList" class="orders-list"></div>
+      <div id="bulkBar" class="bulk-bar" hidden>
+        <label class="bulk-all"><input type="checkbox" id="bulkAll"> <span id="bulkCount">0 selected</span></label>
+        <div class="bulk-btns">
+          <button type="button" class="btn primary sm" data-bulk="serve">Mark served</button>
+          <button type="button" class="btn soft sm" data-bulk="unserve">Undo served</button>
+          <button type="button" class="btn soft sm" data-bulk="reprint">Reprint</button>
+          <button type="button" class="btn danger sm" data-bulk="cancel">Cancel</button>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -33,6 +33,9 @@ export function wrap(s: string, w: number): string[] {
   return out;
 }
 
+/** "Rs." → "₹", padded so right-aligned amounts keep their column (₹ is 2 chars shorter). */
+const rupee = (line: string) => line.replace(/ Rs\./g, '   ₹').replace(/^Rs\./, '₹');
+
 export class Receipt {
   ops: Op[] = [];
   constructor(public cols: number) {}
@@ -202,7 +205,7 @@ function receiptCanvas(r: Receipt, dots: number): HTMLCanvasElement {
     const sx = op.size === 'big' ? 2 : 1, sy = op.size === 'normal' ? 1 : 2;
     ctx.font = `${op.bold ? 'bold ' : ''}${fs}px "Courier New", Courier, monospace`;
     for (const line of op.lines) {
-      const text = line.replace(/Rs\./g, '₹');
+      const text = rupee(line);
       const w = ctx.measureText(text).width * sx;
       const x = op.align === 'center' ? (dots - w) / 2 : op.align === 'right' ? dots - w : 0;
       ctx.setTransform(sx, 0, 0, sy, Math.max(0, x), y);
@@ -252,7 +255,7 @@ export function receiptHTML(r: Receipt): string {
   for (const op of r.ops) {
     if (op.t === 'feed') { out.push('<div class="rc-gap"></div>'); continue; }
     const cls = ['rc', op.align === 'center' ? 'c' : op.align === 'right' ? 'r' : '', op.bold ? 'b' : '', op.size !== 'normal' ? op.size : ''].join(' ');
-    for (const line of op.lines) out.push(`<div class="${cls}">${esc(line.replace(/Rs\./g, '₹')) || ' '}</div>`);
+    for (const line of op.lines) out.push(`<div class="${cls}">${esc(rupee(line)) || ' '}</div>`);
   }
   const pw = +device.paperWidth === 80 ? '72mm' : '48mm';
   return `<div class="receipt" style="--cols:${r.cols};--pw:${pw}">${out.join('')}</div>`;
