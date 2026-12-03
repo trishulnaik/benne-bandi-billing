@@ -1,6 +1,7 @@
 import { allocateNumbers, putOrder } from '../cloud';
 import { device, deviceId } from '../device';
 import { printOrderHere } from '../print';
+import { showStationDialog, stationWarning } from '../presence';
 import { app } from '../state';
 import type { Order } from '../types';
 import { $, $$, $in, dayKey, esc, lsGet, money, round2, toast, uid } from '../util';
@@ -57,6 +58,9 @@ function renderCart() {
   const printLabel = busy ? 'Saving…' : device.printOn === 'station' ? 'Save & Send to printer' : 'Save & Print';
   for (const s of ['#btnSavePrint', '#mbarPrint']) { const b = $<HTMLButtonElement>(s); b.disabled = !count || busy; b.textContent = printLabel; }
   $<HTMLButtonElement>('#btnSave').disabled = !count || busy;
+  const warn = device.printOn === 'station' && !device.isStation ? stationWarning() : '';
+  $('#stationWarn').hidden = !warn;
+  if (warn) $('#stationWarn').innerHTML = `⚠ ${esc(warn)} <button type="button" class="linkish" id="btnStationInfo">Check / alert station</button>`;
 }
 
 function bump(id: string, d: number) {
@@ -84,7 +88,8 @@ async function saveOrder(print: boolean) {
     };
     putOrder(order);
     cart.clear(); $in('#custName').value = ''; $in('#orderNote').value = ''; $in('#discount').value = '';
-    toast(`Token ${order.token} saved · ₹${money(total)}${toStation ? ' · sent to print station' : ''}${n.offline ? ' (offline, will sync)' : ''}`, 3200);
+    const warn = toStation ? stationWarning() : '';
+    toast(`Token ${order.token} saved · ₹${money(total)}${toStation ? (warn ? ' · ⚠ station not ready, bill is waiting' : ' · sent to print station') : ''}${n.offline ? ' (offline, will sync)' : ''}`, warn ? 5000 : 3200, !!warn);
     busy = false; renderOrder();
     if (print && !toStation) await printOrderHere(order);
   } finally { busy = false; renderCart(); }
@@ -103,6 +108,7 @@ export function bindOrder() {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pay]'); if (!b) return;
     payMode = b.dataset.pay!; $$('#paySeg button').forEach(x => x.classList.toggle('active', x === b));
   });
+  $('#stationWarn').addEventListener('click', e => { if ((e.target as HTMLElement).id === 'btnStationInfo') showStationDialog(); });
   $('#btnClear').addEventListener('click', () => { cart.clear(); $in('#discount').value = ''; renderOrder(); });
   $('#btnSave').addEventListener('click', () => saveOrder(false));
   $('#btnSavePrint').addEventListener('click', () => saveOrder(true));

@@ -5,6 +5,7 @@ import { btErrorText, btProblem, printer } from '../printer';
 import { buildBill, buildTest, receiptHTML } from '../receipt';
 import { app } from '../state';
 import { updateWakeLock } from '../station';
+import { leaveStation } from '../presence';
 import type { Order, ShopSettings } from '../types';
 import { $, $$, dayKey, download, openDialog, round2, toast } from '../util';
 import { legacyAvailable, runLegacyImport } from '../migrate';
@@ -69,7 +70,7 @@ export function bindSettings(onDeviceChange: () => void) {
   });
 
   $('#btnSignOut').addEventListener('click', async () => {
-    if (confirm('Sign out on this device? Unsynced orders stay saved and sync after the next sign-in.')) await signOut();
+    if (confirm('Sign out on this device? Unsynced orders stay saved and sync after the next sign-in.')) { await leaveStation(); await signOut(); }
   });
   $('#btnBackup').addEventListener('click', async () => {
     try {

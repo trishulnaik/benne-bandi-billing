@@ -68,3 +68,21 @@ export const DEFAULT_MENU: [string, number][] = [
   ['Benne Dosa', 80], ['Benne Masala Dosa', 90], ['Ghee Roast Dosa', 90], ['Ghee Idli', 55],
   ['Ghee Podi Idli', 65], ['Paramannam (Extra)', 20], ['Water (500ml)', 10], ['Plain idli', 50],
 ];
+
+/** Live status a print station publishes (shops/{uid}/stations/{deviceId}). */
+export interface StationDoc {
+  id: string;
+  name: string;
+  /** 'na' = this station does not print over Bluetooth (RawBT / system print), so it is always ready. */
+  printer: 'on' | 'off' | 'connecting' | 'na';
+  printerName: string;
+  /** 'off' = the station's screen is off or the app is in the background, so printing may stall. */
+  screen?: 'on' | 'off';
+  /** Station's clock when it last checked in. */
+  seen: number;
+  /** Another device asked the station to check its printer. */
+  pingAt?: number;
+  pingBy?: string;
+  /** pingAt value the station last answered. */
+  pingAck?: number;
+}

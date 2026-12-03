@@ -2,6 +2,7 @@ import './styles.css';
 import { configured, onAuth, setWatchedDays, startSync, stopSync, watchCounter } from './cloud';
 import { device } from './device';
 import { onEmptyCloudMenu } from './migrate';
+import { heartbeat, onStationsChanged, showStationDialog, stationChip } from './presence';
 import { onPrinterState, printer, btErrorText } from './printer';
 import { app, onChange } from './state';
 import { stationTick, updateWakeLock } from './station';
@@ -41,7 +42,7 @@ function renderSyncChip() {
 }
 function renderPrinterChip(st: string = printer.state()) {
   let cls = 'on', text: string;
-  if (device.printOn === 'station' && !device.isStation) text = 'Sends to print station';
+  if (device.printOn === 'station' && !device.isStation) ({ cls, text } = stationChip());
   else if (device.method === 'rawbt') text = 'RawBT';
   else if (device.method === 'system') text = 'System print';
   else {
@@ -65,22 +66,27 @@ function init() {
   $in('#ordersDate').value = $in('#reportDate').value = dayKey();
 
   bindAuth(); bindOrder(); bindMenu(); bindOrders(); bindReport();
-  bindSettings(() => { renderPrinterChip(); if (currentTab === 'order') renderOrder(); stationTick(); });
+  bindSettings(() => { renderPrinterChip(); if (currentTab === 'order') renderOrder(); stationTick(); heartbeat(); });
 
   $('.tabs').addEventListener('click', e => { const b = (e.target as HTMLElement).closest<HTMLElement>('.tab'); if (b) showTab(b.dataset.tab!); });
   $('#printerChip').addEventListener('click', async () => {
-    if (device.method !== 'bluetooth' || printer.connected || (device.printOn === 'station' && !device.isStation)) { showTab('settings'); return; }
+    if (device.printOn === 'station' && !device.isStation) { showStationDialog(); return; }
+    if (device.method !== 'bluetooth' || printer.connected) { showTab('settings'); return; }
     try { await printer.ensure(); toast(`Connected to ${printer.name}`); } catch (e) { toast(btErrorText(e), 6000, true); }
   });
   $('#syncChip').addEventListener('click', () => toast($('#syncChip').title, 3500));
   $('#dlg').addEventListener('click', e => { if (e.target === $('#dlg')) $<HTMLDialogElement>('#dlg').close(); });
 
-  onPrinterState(st => { renderPrinterChip(st); renderPrinterBox(); if (st === 'on') stationTick(); });
+  onPrinterState(st => { renderPrinterChip(st); renderPrinterBox(); heartbeat(); if (st === 'on') stationTick(); });
 
   onChange(kind => {
     if (kind === 'menuEmptyOnServer') { onEmptyCloudMenu(); return; }
     if (kind === 'shop') { renderHeader(); if (currentTab === 'settings') renderSettings(); }
     if (kind === 'sync') renderSyncChip();
+    if (kind === 'stations') {
+      onStationsChanged(); renderPrinterChip();
+      if (currentTab === 'order' || currentTab === 'orders') renderers[currentTab]();
+    }
     if (kind === 'orders') { updatePendingBadge(); stationTick(); }
     if ((kind === 'menu' && (currentTab === 'order' || currentTab === 'menu'))
       || (kind === 'orders' && (currentTab === 'orders' || currentTab === 'report'))
@@ -90,6 +96,13 @@ function init() {
   const netChange = () => { renderSyncChip(); if (currentTab === 'order') renderOrder(); if (navigator.onLine) stationTick(); };
   window.addEventListener('online', netChange);
   window.addEventListener('offline', netChange);
+
+  // station status depends on time since its last check-in, so refresh it even when nothing changes
+  setInterval(() => {
+    if (!app.uid || device.isStation || device.printOn !== 'station') return;
+    renderPrinterChip();
+    if (currentTab === 'order') renderOrder();
+  }, 15000);
 
   // a new day while the app stays open → move dates, counters and listeners forward
   let lastDay = dayKey();
@@ -111,6 +124,7 @@ function init() {
       showTab(tab);
       printer.autoReconnect();
       updateWakeLock();
+      heartbeat();
     } else {
       stopSync();
       showScreen('login');

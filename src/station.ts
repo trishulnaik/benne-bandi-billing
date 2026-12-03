@@ -88,6 +88,12 @@ function printerReady(): Promise<boolean> {
   return reconnect();
 }
 
+/** Try the printer again right away (skip the back-off), e.g. when another device asks. */
+export function reconnectNow(): Promise<boolean> {
+  backoff = TICK_MS; nextReconnectAt = 0;
+  return printerReady();
+}
+
 function reconnect(): Promise<boolean> {
   if (connecting) return connecting;
   if (!printer.known || Date.now() < nextReconnectAt) return Promise.resolve(false);

@@ -1,4 +1,4 @@
-import { DEFAULT_SHOP, type MenuItem, type Order, type ShopSettings } from './types';
+import { DEFAULT_SHOP, type MenuItem, type Order, type ShopSettings, type StationDoc } from './types';
 
 /** In-memory mirror of the cloud data for the signed-in shop. Filled by cloud.ts listeners. */
 export const app = {
@@ -12,9 +12,11 @@ export const app = {
   counter: null as number | null,
   /** Writes made on this device that have not reached the server yet. */
   pendingWrites: 0,
+  /** Print stations, with heardAt = this device's clock when it last heard from each one. */
+  stations: [] as (StationDoc & { heardAt: number })[],
 };
 
-export type ChangeKind = 'menu' | 'orders' | 'shop' | 'counter' | 'sync' | 'menuEmptyOnServer';
+export type ChangeKind = 'menu' | 'orders' | 'shop' | 'counter' | 'sync' | 'stations' | 'menuEmptyOnServer';
 type Listener = (kind: ChangeKind) => void;
 const listeners: Listener[] = [];
 export const onChange = (fn: Listener) => { listeners.push(fn); };

@@ -4,6 +4,7 @@ import { printOrderHere, printOrdersHere } from '../print';
 import { buildBill, receiptHTML } from '../receipt';
 import { app, ordersFor } from '../state';
 import { MAX_AGE } from '../station';
+import { stationStatus } from '../presence';
 import type { Order } from '../types';
 import { $, $$, $in, dayKey, esc, fmtDay, fmtTime, money, openDialog, toast } from '../util';
 
@@ -21,7 +22,11 @@ const isStale = (o: Order) => !!o.printPending && Date.now() - (o.printReqAt ?? 
 
 function printLine(o: Order): string {
   if (isStale(o)) return '<div class="print-st err">⚠ Not printed: the print station did not pick this up within 30 min. Tap Retry print.</div>';
-  if (o.printPending) return `<div class="print-st wait">🖨 Waiting for print station…${o.printError ? ` (last try: ${esc(o.printError)}, retrying)` : ''}</div>`;
+  if (o.printPending) {
+    const st = stationStatus().state;
+    const why = st === 'asleep' ? ' (station screen is OFF)' : st === 'offline' ? ' (station is OFFLINE)' : st === 'printer-off' ? ' (station printer is OFF)' : st === 'none' ? ' (no print station set up)' : '';
+    return `<div class="print-st wait">🖨 Waiting for print station…${why}${o.printError ? ` (last try: ${esc(o.printError)}, retrying)` : ''}</div>`;
+  }
   if (o.printError) return `<div class="print-st err">⚠ Print failed${o.printedBy ? ' at ' + esc(o.printedBy) : ''}: ${esc(o.printError)}</div>`;
   if (o.printedBy) return `<div class="print-st ok">✓ Printed at ${esc(o.printedBy)}</div>`;
   return '';

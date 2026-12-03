@@ -13,7 +13,7 @@ import {
 import { firebaseConfig } from './firebase-config';
 import { app, notify } from './state';
 import { device, deviceId } from './device';
-import { DEFAULT_MENU, DEFAULT_SHOP, type MenuItem, type Order, type ShopSettings } from './types';
+import { DEFAULT_MENU, DEFAULT_SHOP, type MenuItem, type Order, type ShopSettings, type StationDoc } from './types';
 import { dayKey, lsGet, lsSet, toast, uid, withTimeout } from './util';
 
 export const configured = !firebaseConfig.apiKey.startsWith('REPLACE');
@@ -65,6 +65,18 @@ export function startSync(user: User) {
     notify('shop');
     watchCounter();
   }, onErr));
+  baseUnsubs.push(onSnapshot(col('stations'), snap => {
+    // Judge liveness by when THIS device heard from a station, so phones with wrong clocks don't matter.
+    const prev = new Map(app.stations.map(s => [s.id, s]));
+    const now = Date.now();
+    app.stations = snap.docs.map(d => {
+      const s = { ...(d.data() as Omit<StationDoc, 'id'>), id: d.id };
+      const old = prev.get(d.id);
+      const fresh = !snap.metadata.fromCache && (!old || old.seen !== s.seen);
+      return { ...s, heardAt: fresh ? now : old?.heardAt ?? Math.min(now, s.seen || 0) };
+    });
+    notify('stations');
+  }, onErr));
   watchCounter();
   setWatchedDays([dayKey()]);
 }
@@ -74,7 +86,7 @@ export function stopSync() {
   dayUnsubs.forEach(u => u()); dayUnsubs.clear();
   counterUnsub?.(); counterUnsub = null; counterKeyWatched = '';
   emptyMenuReported = false;
-  Object.assign(app, { uid: '', email: '', menu: [], menuLoaded: false, shop: { ...DEFAULT_SHOP }, counter: null, pendingWrites: 0 });
+  Object.assign(app, { uid: '', email: '', menu: [], menuLoaded: false, shop: { ...DEFAULT_SHOP }, counter: null, pendingWrites: 0, stations: [] });
   app.days.clear();
 }
 
@@ -165,6 +177,16 @@ export async function claimPrint(id: string): Promise<Order | null> {
     tx.update(r, { printPending: false, printedBy: device.deviceName, printedAt: Date.now(), printError: '' });
     return o;
   });
+}
+
+/* --------------------------- print stations ----------------------------- */
+export function putStation(id: string, data: Partial<StationDoc>) {
+  if (!app.uid) return;
+  setDoc(ref('stations', id), data, { merge: true }).catch(onErr);
+}
+export function removeStation(id: string) {
+  if (!app.uid) return Promise.resolve();
+  return deleteDoc(ref('stations', id)).catch(onErr);
 }
 
 /* ------------------------------ bulk ops -------------------------------- */
